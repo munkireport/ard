@@ -2,6 +2,7 @@ type: button
 widget_id: ard-directory-login-widget
 api_url: /module/ard/get_directory_login
 i18n_title: ard.directory_login
+i18n_tooltip: ard.tooltips.directory_login
 icon: fa-sitemap
 listing_link: /show/listing/ard/ard
 badge: ard-directory-login-cnt
