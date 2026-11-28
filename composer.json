@@ -1,6 +1,5 @@
 {
     "name": "munkireport/ard",
     "description": "Apple Remote Desktop module for munkireport.",
-    "license": "MIT",
-    "version": "5.2.0-RC1"
+    "license": "MIT"
 }

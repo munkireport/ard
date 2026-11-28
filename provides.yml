@@ -1,4 +1,3 @@
-icon: fa-binoculars
 client_tabs:
     ard:
         view: ard_tab
