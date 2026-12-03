@@ -31,12 +31,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_directory_login()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `directory_login` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `directory_login` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `directory_login` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -59,12 +54,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_allow_all_local_users()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `allow_all_local_users` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `allow_all_local_users` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `allow_all_local_users` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -87,12 +77,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_vnc_enabled()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `vnc_enabled` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `vnc_enabled` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `vnc_enabled` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -115,12 +100,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_screensharing_request_permission()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `screensharing_request_permission` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `screensharing_request_permission` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `screensharing_request_permission` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -143,12 +123,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_load_menu_extra()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `load_menu_extra` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `load_menu_extra` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `load_menu_extra` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -171,12 +146,7 @@ class Ard_controller extends Module_controller
     **/
     public function get_console_allows_remote()
     {
-        if (! $this->authorized()) {
-            jsonView(['error' => 'Not authorized']);
-            return;
-        }
-  
-        $sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
+$sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `console_allows_remote` = 0 THEN 1 END) AS 'no'
                 FROM ard
                 LEFT JOIN reportdata USING (serial_number)
@@ -202,12 +172,7 @@ class Ard_controller extends Module_controller
         
         $obj = new View();
 
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => 'Not authorized'));
-            return;
-        }
-
-        $sql = "SELECT *
+$sql = "SELECT *
                 FROM ard 
                 WHERE serial_number = '$serial_number'";
         
@@ -234,12 +199,7 @@ class Ard_controller extends Module_controller
 
         $obj = new View();
 
-        if (! $this->authorized()) {
-            $obj->view('json', array('msg' => 'Not authorized'));
-            return;
-        }
-        
-        $sql = "SELECT *
+$sql = "SELECT *
                 FROM ard 
                 WHERE serial_number = '$serial_number'";
         
