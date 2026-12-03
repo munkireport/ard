@@ -1,5 +1,4 @@
-
-<h2 data-i18n="ard.ard"></h2>
+<h2><span data-i18n="ard.ard"></span></h2>
 <div id="ard-tab"></div>
 
 <div id="ard-msg" data-i18n="listing.loading" class="col-lg-12 text-center"></div>
@@ -7,12 +6,38 @@
 <script>
 $(document).on('appReady', function(){
     // Handle ARD Tab data
+    var $ardMsg = $('#ard-msg');
+    var $ardTab = $('#ard-tab');
+    var esc = function(s) {
+        return $('<div>').text(s == null ? '' : String(s)).html();
+    };
+    var safeJsonParse = function(raw) {
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            return null;
+        }
+    };
+    var showArdUnknownBadge = function() {
+        $('#ard-cnt')
+            .text('?')
+            .removeClass('alert-success alert-warning alert-danger alert-info')
+            .addClass('alert-warning')
+            .removeAttr('data-mr-badge-pending data-mr-badge-from-tab')
+            
+            .css('display', '');
+    };
+
     $.getJSON(appUrl + '/module/ard/get_tab_data/' + serialNumber, function(data){
-        // Check if we have valid data
-        if (! data ) {
-            $('#ard-msg').text(i18n.t('no_data'));
+        
+        if (!data || ($.isArray(data) && !data.length)) {
+            $ardMsg.text(i18n.t('no_data'));
+            $('#ard-cnt').empty().hide()
+                .removeClass('alert-success alert-warning alert-danger alert-info')
+                .removeAttr('data-mr-badge-pending')
+                .attr('data-mr-badge-from-tab', '1');
         } else {
-            $('#ard-msg').text('');
+            $ardMsg.text('');
             $('#ard-count-view').removeClass('hide');
 
             var skipThese = ['id', 'serial_number', 'admin_machines'];
@@ -20,7 +45,7 @@ $(document).on('appReady', function(){
             var administratorsRows = '';
             var taskServersRows = '';
             var textRows = {}; // Store text rows in an object keyed by text number
-            var textRowsClient = ""; // Store text rows for the client detail
+            var remoteControl = null; // console_allows_remote for Show-menu badge
 
             $.each(data, function(i, d){
                 for (var prop in d) {
@@ -28,52 +53,59 @@ $(document).on('appReady', function(){
                         continue;
                     }
 
+                    var value = d[prop];
+                    var translatedProp = esc(i18n.t('ard.' + prop));
+                    
                     // Store text1-4 fields separately to add them at the end
                     if (/^text([1-4])$/.test(prop)) {
                         var textNum = prop.match(/^text([1-4])$/)[1]; // Extract the number
-                        textRows[textNum] = '<tr><th style="width: 165px;">' + i18n.t('ard.' + prop) + '</th><td style="max-width: 500px;">' + d[prop] + '</td></tr>';
-
-                        // Handle ARD Detail Widget data
-                        if(/^text[\d]$/.test(prop)){
-                            $('#ard-data table')
-                                .append($('<tr>')
-                                    .append($('<th>')
-                                        .text(prop.replace("text","ARD "+i18n.t("text")+" ")))
-                                    .append($('<td>')
-                                        .text(d[prop])));
-                        }
-
+                        textRows[textNum] = '<tr><th style="width: 165px;">' + translatedProp + '</th><td style="max-width: 500px;">' + esc(value) + '</td></tr>';
                         continue; // Skip further processing of this property
                     }
 
-                    if (['screensharing_request_permission', 'console_allows_remote', 'allow_all_local_users', 'directory_login', 'load_menu_extra'].includes(prop)) {
-                        d[prop] = d[prop] == "yes" || d[prop] == 1 ? 1 : 0;
+                    if (['screensharing_request_permission', 'AdminConsoleAllowsRemoteControl', 'console_allows_remote', 'allow_all_local_users', 'directory_login'].includes(prop)) {
+                        value = value == "yes" || value == 1 ? 1 : 0;
 
-                        rows += '<tr><th>' + i18n.t('ard.' + prop) + '</th><td>' + 
-                            (d[prop] == 1 ? 
-                                '<span class="label label-success">' + i18n.t('yes') + '</span>' : 
-                                '<span class="label label-danger">' + i18n.t('no') + '</span>') + 
+                        // Special handling for remote control console fields
+                        if (prop === 'AdminConsoleAllowsRemoteControl' || prop === 'console_allows_remote') {
+                            translatedProp = esc(i18n.t('ard.remote_control_enabled'));
+                            if (prop === 'console_allows_remote') {
+                                remoteControl = value;
+                            }
+                        }
+
+                        // Match formatArdBinary: Yes=danger, No=success
+                        rows += '<tr><th>' + translatedProp + '</th><td>' + 
+                            (value == 1 ? 
+                                '<span class="label label-danger">' + esc(i18n.t('yes')) + '</span>' : 
+                                '<span class="label label-success">' + esc(i18n.t('no')) + '</span>') + 
                             '</td></tr>';
                     } else if (prop === 'load_menu_extra') {
-                        d[prop] = d[prop] == "yes" || d[prop] == 1 ? 1 : 0;
-                        rows += '<tr><th>' + i18n.t('ard.' + prop) + '</th><td>' + i18n.t(d[prop] == 1 ? 'yes' : 'no') + '</td></tr>';
+                        value = value == "yes" || value == 1 ? 1 : 0;
+                        rows += '<tr><th>' + translatedProp + '</th><td>' + esc(i18n.t(value == 1 ? 'yes' : 'no')) + '</td></tr>';
                     } else if (prop === 'vnc_enabled') {
-                        d[prop] = d[prop] == "yes" || d[prop] == 1 ? 1 : 0;
-                        rows += '<tr><th>' + i18n.t('ard.' + prop) + '</th><td>' + 
-                            (d[prop] == 1 ? 
-                                '<span class="label label-success">' + i18n.t('enabled') + '</span>' : 
-                                '<span class="label label-danger">' + i18n.t('disabled') + '</span>') + 
+                        value = value == "yes" || value == 1 ? 1 : 0;
+                        rows += '<tr><th>' + translatedProp + '</th><td>' + 
+                            (value == 1 ? 
+                                '<span class="label label-danger">' + esc(i18n.t('enabled')) + '</span>' : 
+                                '<span class="label label-success">' + esc(i18n.t('disabled')) + '</span>') + 
                             '</td></tr>';
                     } else if (prop === 'administrators') {
-                        administratorsRows = buildAdministratorsTable(JSON.parse(d[prop]));
+                        var admins = safeJsonParse(value);
+                        if (admins) {
+                            administratorsRows = buildAdministratorsTable(admins);
+                        }
                     } else if (prop === 'task_servers') {
-                        taskServersRows = buildTaskServersTable(JSON.parse(d[prop]));
+                        var servers = safeJsonParse(value);
+                        if (servers) {
+                            taskServersRows = buildTaskServersTable(servers);
+                        }
                     } else {
-                        rows += '<tr><th style="width: 165px;">' + i18n.t('ard.' + prop) + '</th><td style="max-width: 500px;">' + d[prop] + '</td></tr>';
+                        rows += '<tr><th style="width: 165px;">' + translatedProp + '</th><td style="max-width: 500px;">' + esc(value) + '</td></tr>';
                     }
                 }
             });
-
+            
             // Add text rows at the end in order
             for (var i = 1; i <= 4; i++) {
                 if (textRows[i]) {
@@ -81,22 +113,58 @@ $(document).on('appReady', function(){
                 }
             }
 
-            $('#ard-tab').append(createTable(rows, 500));
+            // Show-menu badge matches remote-control label (Yes=danger, No=success)
+            var $ardBadge = $('#ard-cnt')
+                .removeClass('alert-success alert-warning alert-danger alert-info')
+                .removeAttr('data-mr-badge-pending')
+                .attr('data-mr-badge-from-tab', '1');
+            if (remoteControl === 1) {
+                $ardBadge.text(i18n.t('yes')).addClass('alert-danger').css('display', '');
+            } else if (remoteControl === 0) {
+                $ardBadge.text(i18n.t('no')).addClass('alert-success').css('display', '');
+            } else {
+                $ardBadge.empty().hide();
+            }
+
+            $ardTab.append(createTable(rows, 500));
 
             if (administratorsRows) {
-                $('#ard-tab').append('<h4>' + i18n.t('ard.administrators') + '</h4>')
+                $ardTab.append($('<h4>').text(i18n.t('ard.administrators')))
                        .append(createTable(administratorsRows, 985));
             } else {
-                $('#ard-tab').append('<br>');
+                $ardTab.append('<br>');
             }
 
             if (taskServersRows) {
-                $('#ard-tab').append('<h4>' + i18n.t('ard.task_servers') + '</h4>')
+                $ardTab.append($('<h4>').text(i18n.t('ard.task_servers')))
                        .append(createTable(taskServersRows, 600));
             } else {
-               $('#ard-tab').append('<br>');
+                $ardTab.append('<br>');
             }
         }
+    }).fail(function() {
+        $ardMsg.text(i18n.t('error.loading'));
+        showArdUnknownBadge();
+    });
+
+    // Handle ARD Detail Widget data
+    // The displayArdData function is in ard.js
+
+    // Also add ARD data display functionality directly in tab if needed
+    $.getJSON(appUrl + '/module/ard/get_data/' + serialNumber, function(data) {
+        $.each(data, function(index, item) {
+            if (/^text[\d]$/.test(index)) {
+                // If the ard-data table exists in the tab, populate it
+                if ($('#ard-tab #ard-data table').length) {
+                    $('#ard-tab #ard-data table')
+                        .append($('<tr>')
+                            .append($('<th>')
+                                .text(index.replace("text", "ARD " + i18n.t("text") + " ")))
+                            .append($('<td>')
+                                .text(item)));
+                }
+            }
+        });
     });
 
     function createTable(rows, width) {
@@ -106,19 +174,23 @@ $(document).on('appReady', function(){
     }
 
     function buildAdministratorsTable(data) {
-        var rows = '<tr><th style="max-width: 140px;">' + i18n.t('ard.computername') + '</th><th style="max-width: 85px;">' + i18n.t('ard.has_latest_reporting_info') + '</th><th style="max-width: 60px;">' + i18n.t('ard.mac_address') + '</th><th style="max-width: 300px;">' + i18n.t('ard.task_server_id') + '</th><th style="max-width: 300px;">' + i18n.t('ard.ip_address') + '</th><th style="max-width: 300px;">' + i18n.t('ard.port') + '</th><th style="max-width: 300px;">' + i18n.t('ard.last_contact') + '</th></tr>';
+        var rows = '<tr><th style="max-width: 140px;">' + esc(i18n.t('ard.computername')) + '</th><th style="max-width: 85px;">' + esc(i18n.t('ard.has_latest_reporting_info')) + '</th><th style="max-width: 60px;">' + esc(i18n.t('ard.mac_address')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.task_server_id')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.ip_address')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.port')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.last_contact')) + '</th></tr>';
         $.each(data, function(i, d) {
-            var hasLatestReportingInfo = d['HasLatestReportingInfo'] == 1 ? i18n.t('yes') : i18n.t('no');
-            var lastContact = d['LastContact'] ? '<span title="' + moment(new Date(d['LastContact'] * 1000)).fromNow() + '">' + moment(new Date(d['LastContact'] * 1000)).format('llll') + '</span>' : '';
-            rows += '<tr><td>' + (d['ComputerName'] || '') + '</td><td>' + hasLatestReportingInfo + '</td><td>' + (d['MAC_address'] || '') + '</td><td>' + (d['TaskServerID'] || '') + '</td><td>' + (d['IPAddress'] || '') + '</td><td>' + (d['Port'] || '') + '</td><td>' + lastContact + '</td></tr>';
+            var hasLatestReportingInfo = esc(d['HasLatestReportingInfo'] == 1 ? i18n.t('yes') : i18n.t('no'));
+            var lastContact = '';
+            if (d['LastContact']) {
+                var lc = moment(new Date(d['LastContact'] * 1000));
+                lastContact = '<span title="' + esc(lc.fromNow()) + '">' + esc(lc.format('llll')) + '</span>';
+            }
+            rows += '<tr><td>' + esc(d['ComputerName'] || '') + '</td><td>' + hasLatestReportingInfo + '</td><td>' + esc(d['MAC_address'] || '') + '</td><td>' + esc(d['TaskServerID'] || '') + '</td><td>' + esc(d['IPAddress'] || '') + '</td><td>' + esc(d['Port'] || '') + '</td><td>' + lastContact + '</td></tr>';
         });
         return rows;
     }
 
     function buildTaskServersTable(data) {
-        var rows = '<tr><th style="max-width: 240px;">' + i18n.t('ard.dns_name') + '</th><th style="max-width: 60px;">' + i18n.t('ard.mac_address') + '</th><th style="max-width: 300px;">' + i18n.t('ard.ip_address') + '</th><th style="max-width: 300px;">' + i18n.t('ard.port') + '</th></tr>';
+        var rows = '<tr><th style="max-width: 240px;">' + esc(i18n.t('ard.dns_name')) + '</th><th style="max-width: 60px;">' + esc(i18n.t('ard.mac_address')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.ip_address')) + '</th><th style="max-width: 300px;">' + esc(i18n.t('ard.port')) + '</th></tr>';
         $.each(data, function(i, d) {
-            rows += '<tr><td>' + (d['DNSName'] || '') + '</td><td>' + (d['MAC_address'] || '') + '</td><td>' + (d['IPAddress'] || '') + '</td><td>' + (d['Port'] || '') + '</td></tr>';
+            rows += '<tr><td>' + esc(d['DNSName'] || '') + '</td><td>' + esc(d['MAC_address'] || '') + '</td><td>' + esc(d['IPAddress'] || '') + '</td><td>' + esc(d['Port'] || '') + '</td></tr>';
         });
         return rows;
     }

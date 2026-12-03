@@ -2,7 +2,8 @@ type: button
 widget_id: ard-load-menu-extra-widget
 api_url: /module/ard/get_load_menu_extra
 i18n_title: ard.load_menu_extra
-icon: fa-binoculars
+i18n_tooltip: ard.tooltips.load_menu_extra
+icon: fa-bars
 listing_link: /show/listing/ard/ard
 badge: ard-load-menu-extra-cnt
 buttons:
