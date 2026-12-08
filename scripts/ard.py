@@ -47,11 +47,7 @@ def get_remote_management_info():
                 else:
                     # Try alternative sources for backward compatibility
                     try:
-                        # Check if Screen Sharing is enabled (which often implies console access)
-                        cmd = ['/usr/bin/defaults', 'read', '/Library/Preferences/com.apple.ScreenSharing', 'enabled']
-                        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                        ss_out, ss_err = proc.communicate()
-                        if ss_out.strip() == b'1':
+                        if get_pref_value('enabled', 'com.apple.ScreenSharing'):
                             console_allows_remote = 1
                     except:
                         # Try one more alternative from ARDAgent

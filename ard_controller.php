@@ -162,31 +162,6 @@ $sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
     }
 
     /**
-     * Retrieve data in json format
-     *
-     **/
-    public function get_data($serial_number = '')
-    {
-        // Remove non-serial number characters
-        $serial_number = preg_replace("/[^A-Za-z0-9_\-]/", '', $serial_number);
-        
-        $obj = new View();
-
-$sql = "SELECT *
-                FROM ard 
-                WHERE serial_number = '$serial_number'";
-        
-        $queryobj = new Ard_model();
-        $ard_data = $queryobj->query($sql);
-        
-        if (empty($ard_data)) {
-            $obj->view('json', array('msg' => array())); 
-        } else {
-            $obj->view('json', array('msg' => current($ard_data)));
-        }
-    }
-    
-    /**
     * Retrieve data in json format
     *
     * @return void

@@ -1,4 +1,4 @@
-<h2><span data-i18n="ard.ard"></span></h2>
+<h2 data-i18n="ard.ard"></h2>
 <div id="ard-tab"></div>
 
 <div id="ard-msg" data-i18n="listing.loading" class="col-lg-12 text-center"></div>
@@ -60,6 +60,15 @@ $(document).on('appReady', function(){
                     if (/^text([1-4])$/.test(prop)) {
                         var textNum = prop.match(/^text([1-4])$/)[1]; // Extract the number
                         textRows[textNum] = '<tr><th style="width: 165px;">' + translatedProp + '</th><td style="max-width: 500px;">' + esc(value) + '</td></tr>';
+
+                        // Detail widget on client summary
+                        $('#ard-data table')
+                            .append($('<tr>')
+                                .append($('<th>')
+                                    .text(prop.replace("text", "ARD " + i18n.t("text") + " ")))
+                                .append($('<td>')
+                                    .text(value)));
+
                         continue; // Skip further processing of this property
                     }
 
@@ -145,26 +154,6 @@ $(document).on('appReady', function(){
     }).fail(function() {
         $ardMsg.text(i18n.t('error.loading'));
         showArdUnknownBadge();
-    });
-
-    // Handle ARD Detail Widget data
-    // The displayArdData function is in ard.js
-
-    // Also add ARD data display functionality directly in tab if needed
-    $.getJSON(appUrl + '/module/ard/get_data/' + serialNumber, function(data) {
-        $.each(data, function(index, item) {
-            if (/^text[\d]$/.test(index)) {
-                // If the ard-data table exists in the tab, populate it
-                if ($('#ard-tab #ard-data table').length) {
-                    $('#ard-tab #ard-data table')
-                        .append($('<tr>')
-                            .append($('<th>')
-                                .text(index.replace("text", "ARD " + i18n.t("text") + " ")))
-                            .append($('<td>')
-                                .text(item)));
-                }
-            }
-        });
     });
 
     function createTable(rows, width) {
