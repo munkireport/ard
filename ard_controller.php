@@ -22,7 +22,7 @@ class Ard_controller extends Module_controller
     {
         echo "You've loaded the ard module!";
     }
-        
+
     /**
     * Retrieve directory_login in json format
     *
@@ -31,21 +31,21 @@ class Ard_controller extends Module_controller
     **/
     public function get_directory_login()
     {
-$sql = "SELECT COUNT(CASE WHEN `directory_login` = 1 THEN 1 END) AS 'yes',
+        $sql = "SELECT COUNT(CASE WHEN `directory_login` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `directory_login` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
-           
+
     /**
     * Retrieve allow_all_local_users in json format
     *
@@ -54,21 +54,21 @@ $sql = "SELECT COUNT(CASE WHEN `directory_login` = 1 THEN 1 END) AS 'yes',
     **/
     public function get_allow_all_local_users()
     {
-$sql = "SELECT COUNT(CASE WHEN `allow_all_local_users` = 1 THEN 1 END) AS 'yes',
+        $sql = "SELECT COUNT(CASE WHEN `allow_all_local_users` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `allow_all_local_users` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
-           
+
     /**
     * Retrieve vnc_enabled in json format
     *
@@ -77,21 +77,21 @@ $sql = "SELECT COUNT(CASE WHEN `allow_all_local_users` = 1 THEN 1 END) AS 'yes',
     **/
     public function get_vnc_enabled()
     {
-$sql = "SELECT COUNT(CASE WHEN `vnc_enabled` = 1 THEN 1 END) AS 'yes',
+        $sql = "SELECT COUNT(CASE WHEN `vnc_enabled` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `vnc_enabled` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
-            
+
     /**
     * Retrieve screensharing_request_permission in json format
     *
@@ -100,21 +100,21 @@ $sql = "SELECT COUNT(CASE WHEN `vnc_enabled` = 1 THEN 1 END) AS 'yes',
     **/
     public function get_screensharing_request_permission()
     {
-$sql = "SELECT COUNT(CASE WHEN `screensharing_request_permission` = 1 THEN 1 END) AS 'yes',
+        $sql = "SELECT COUNT(CASE WHEN `screensharing_request_permission` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `screensharing_request_permission` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
-    
+
     /**
     * Retrieve load_menu_extra in json format
     *
@@ -123,18 +123,18 @@ $sql = "SELECT COUNT(CASE WHEN `screensharing_request_permission` = 1 THEN 1 END
     **/
     public function get_load_menu_extra()
     {
-$sql = "SELECT COUNT(CASE WHEN `load_menu_extra` = 1 THEN 1 END) AS 'yes',
+        $sql = "SELECT COUNT(CASE WHEN `load_menu_extra` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `load_menu_extra` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
 
@@ -145,19 +145,19 @@ $sql = "SELECT COUNT(CASE WHEN `load_menu_extra` = 1 THEN 1 END) AS 'yes',
     * @author tuxudo
     **/
     public function get_console_allows_remote()
-    {
-$sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
+    { 
+        $sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
                         COUNT(CASE WHEN `console_allows_remote` = 0 THEN 1 END) AS 'no'
-                FROM ard
-                LEFT JOIN reportdata USING (serial_number)
-                WHERE ".get_machine_group_filter('');
-        
+                    FROM ard
+                    LEFT JOIN reportdata USING (serial_number)
+                    WHERE ".get_machine_group_filter('');
+
         $out = [];
         $queryobj = new Ard_model();
         foreach(current($queryobj->query($sql)) as $label => $value){
             $out[] = ['label' => $label, 'count' => intval($value)];
         }
-        
+
         jsonView($out);
     }
 
@@ -172,14 +172,13 @@ $sql = "SELECT COUNT(CASE WHEN `console_allows_remote` = 1 THEN 1 END) AS 'yes',
         // Remove non-serial number characters
         $serial_number = preg_replace("/[^A-Za-z0-9_\-]/", '', $serial_number);
 
-        $obj = new View();
-
-$sql = "SELECT *
+        $sql = "SELECT *
                 FROM ard 
                 WHERE serial_number = '$serial_number'";
-        
+
         $queryobj = new Ard_model();
         $ard_tab = $queryobj->query($sql);
+        $obj = new View();
         $obj->view('json', array('msg' => current(array('msg' => $ard_tab)))); 
     }
 } // End class Ard_controller
