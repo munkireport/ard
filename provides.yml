@@ -32,3 +32,4 @@ reports:
 detail_widgets:
     ard:
         view: ard_detail_widget
+

@@ -26,5 +26,13 @@
     "listing": {
         "text": "Text __number__",
         "title": "Apple Remote Desktop Report"
+    },
+    "tooltips": {
+        "allow_all_local_users": "Any local macOS account can control this Mac through Remote Management.",
+        "directory_login": "Directory groups can authenticate for Remote Management access.",
+        "load_menu_extra": "Shows the Remote Management menu extra in the menu bar.",
+        "remote_control_enabled": "Admin console can take remote control of this Mac.",
+        "screensharing_request_permission": "Screen Sharing asks the user before starting a session.",
+        "vnc_enabled": "Legacy VNC access is allowed alongside Remote Management."
     }
 }
